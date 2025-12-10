@@ -27,4 +27,22 @@ public class GlobalExceptionHandler {
 that exception.
 Without this global exception handler, we must create an exception handler method in each controller
 which is repetitive
+
+@Valid (or @Validated) triggers Bean Validation on your DTO objects.
+If validation fails (e.g., @NotNull, @Size, etc.), Spring throws a MethodArgumentNotValidException
+before your controller method is called.
+
+Your @ControllerAdvice with:
+@ExceptionHandler(MethodArgumentNotValidException.class)
+catches this exception globally, so you can handle it in one place.
+In your code, you are collecting the field errors into a Map<String,String>:
+error -> errors.put(error.getField(), error.getDefaultMessage())
+
+Returns a 400 Bad Request with a JSON body mapping field names to error messages.
+
+Without this class, or if we just remove @ControllerAdvice, we will see in Postman an empty response
+instead of for example:
+{
+    "productId": "must not be null"
+}
 */

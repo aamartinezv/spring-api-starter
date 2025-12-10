@@ -1,12 +1,12 @@
-package com.codewithmosh.store.controllers;
+package com.codewithmosh.store.controllers.mvc;
 
-import org.springframework.boot.Banner;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 
+//MVC IS NOT USED BY THE APP, JUST AN EXAMPLE
 @Controller
 public class HomeController {
 

@@ -1,7 +1,6 @@
-package com.codewithmosh.store.controllers;
+package com.codewithmosh.store.controllers.mvc;
 
 import com.codewithmosh.store.entities.Message;
-import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
