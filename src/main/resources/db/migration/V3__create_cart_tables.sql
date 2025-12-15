@@ -1,7 +1,7 @@
 CREATE TABLE cart
 (
     id         BINARY(16) NOT NULL,
-    created_at date DEFAULT (curdate()) NULL,
+    created_at date DEFAULT (curdate()) NOT NULL,
     CONSTRAINT pk_cart PRIMARY KEY (id)
 );
 

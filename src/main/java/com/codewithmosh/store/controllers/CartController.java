@@ -26,7 +26,7 @@ import java.util.UUID;
 public class CartController {
     private final CartService cartService;
 
-    //First we create an empty cart, POST body is not required, via different api with add items (products) to it, it doesn't make sense to create cart and at the same time at product to it!!!
+    //First we create an empty cart, POST body is not required, later we can add items(products) to it via different API, it doesn't make sense to create cart and at the same time at product to it!!!
     @PostMapping
     public ResponseEntity<CartDto> createCart(
             UriComponentsBuilder uriBuilder
@@ -56,7 +56,7 @@ public class CartController {
     }
 
     @GetMapping("/{cartId}")
-    public ResponseEntity<CartDto> getCart(@PathVariable(name = "cartId") UUID cartId) {
+    public ResponseEntity<CartDto> getCart(@PathVariable UUID cartId) {
         CartDto cartDto = cartService.getCart(cartId);
         return ResponseEntity.ok(cartDto);
     }

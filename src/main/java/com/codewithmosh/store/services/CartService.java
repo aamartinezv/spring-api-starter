@@ -10,6 +10,7 @@ import com.codewithmosh.store.exceptions.ProductNotFoundException;
 import com.codewithmosh.store.mappers.CartMapper;
 import com.codewithmosh.store.repositories.CartRepository;
 import com.codewithmosh.store.repositories.ProductRepository;
+import jakarta.transaction.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +26,6 @@ public class CartService {
     public CartDto createCart() {
         Cart cart = new Cart();
         cartRepository.save(cart);
-
         return cartMapper.toDto(cart);
     }
 
