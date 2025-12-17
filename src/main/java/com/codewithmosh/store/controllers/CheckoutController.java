@@ -2,56 +2,55 @@ package com.codewithmosh.store.controllers;
 
 import com.codewithmosh.store.dtos.CheckoutRequest;
 import com.codewithmosh.store.dtos.CheckoutResponse;
-import com.codewithmosh.store.entities.Cart;
-import com.codewithmosh.store.entities.CartItem;
-import com.codewithmosh.store.entities.Order;
-import com.codewithmosh.store.entities.OrderItem;
-import com.codewithmosh.store.mappers.OrderMapper;
-import com.codewithmosh.store.repositories.CartRepository;
-import com.codewithmosh.store.repositories.OrderRepository;
+import com.codewithmosh.store.dtos.ErrorDto;
+import com.codewithmosh.store.entities.*;
+import com.codewithmosh.store.exceptions.CartEmptyException;
+import com.codewithmosh.store.exceptions.CartNotFoundException;
+import com.codewithmosh.store.exceptions.PaymentException;
+import com.codewithmosh.store.services.CheckoutService;
+import com.stripe.exception.StripeException;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-
-import java.util.Map;
-import java.util.UUID;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/checkout")
 @AllArgsConstructor
 public class CheckoutController {
 
-    private final CartRepository cartRepository;
-    private final OrderRepository orderRepository;
-    private final OrderMapper orderMapper;
+    private CheckoutService checkoutService;
 
     @PostMapping
-    public ResponseEntity<?> checkout(@Valid @RequestBody CheckoutRequest request) {
+    public ResponseEntity<CheckoutResponse> checkout(@Valid @RequestBody CheckoutRequest request) {
+        CheckoutResponse response = checkoutService.checkout(request);
+        return ResponseEntity.ok(response);
+    }
 
-        Cart cart = cartRepository.findWithItemsById(request.getCartId()).orElse(null);
-        if (cart == null)
-            return ResponseEntity.badRequest().body(Map.of("error", "Cart not found"));
+    @PostMapping("/webhook")
+    public ResponseEntity<Void> handleWebhook(
+            @RequestHeader("Stripe-Signature") String signature,
+            @RequestBody Sr
+    )
+    @ExceptionHandler({CartNotFoundException.class, CartEmptyException.class})
+    public ResponseEntity<ErrorDto> handleException(Exception ex) {
+        return ResponseEntity.badRequest().body(new ErrorDto(ex.getMessage())); //ex.message() is received from the constructor of CartNotFoundException and CartEmptyException
+    }
 
-        if (cart.isEmpty())
-            return ResponseEntity.badRequest().body(Map.of("error", "Cart is empty"));
-
-        Order order = new Order()   ;
-        for (CartItem item: cart.getItems()) {
-            OrderItem orderItem = new OrderItem();
-            orderItem.setProduct(item.getProduct());
-            orderItem.setQuantity(item.getQuantity());
-            orderItem.setUnitPrice(item.getProduct().getPrice());
-            orderItem.setTotalPrice(item.getTotalPrice());
-
-            order.getItems().add(orderItem);
-            orderItem.setOrder(order);
-        }
-
-        orderRepository.save(order);
-        return ResponseEntity.ok(orderMapper.toDto(order));
+    @ExceptionHandler(PaymentException.class)
+    public ResponseEntity<ErrorDto> handlePaymentException(PaymentException ex) {
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(new ErrorDto(ex.getMessage()));
     }
 }
+/*
+    handleWebhook:
+    Building an endpoint for stripe to tell us about the status of a payment (Webhook).
+    signature: verify that the request came from stripe, and it was not tempered with.
+    payload: JSON that stripe sends it to describe what happened
+
+    Note: The Stripe-Signature header only appears when Stripe sends a webhook,
+    which usually happens after certain events, like a successful payment which is after the user
+    enter the checkoutUrl and perform action there and not when we receive a checkoutUrl
+*/

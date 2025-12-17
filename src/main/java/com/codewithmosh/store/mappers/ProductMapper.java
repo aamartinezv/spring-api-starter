@@ -1,5 +1,6 @@
 package com.codewithmosh.store.mappers;
 
+import com.codewithmosh.store.dtos.CartProductDto;
 import com.codewithmosh.store.dtos.ProductDto;
 import com.codewithmosh.store.dtos.ProductRequest;
 import com.codewithmosh.store.entities.Product;

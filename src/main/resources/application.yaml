@@ -11,3 +11,6 @@ spring:
     secret: ${JWT_SECRET}
     accessTokenExpiration: 7200
     refreshTokenExpiration: 604800
+stripe:
+  secret: ${STRIPE_SECRET_KEY}
+websiteUrl: ${FRONTEND_URL}

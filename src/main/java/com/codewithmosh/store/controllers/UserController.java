@@ -1,9 +1,6 @@
 package com.codewithmosh.store.controllers;
 
-import com.codewithmosh.store.dtos.ChangePasswordRequest;
-import com.codewithmosh.store.dtos.RegisterUserRequest;
-import com.codewithmosh.store.dtos.UpdateUserRequest;
-import com.codewithmosh.store.dtos.UserDto;
+import com.codewithmosh.store.dtos.*;
 import com.codewithmosh.store.entities.Role;
 import com.codewithmosh.store.entities.User;
 import com.codewithmosh.store.mappers.UserMapper;
@@ -129,8 +126,7 @@ public class UserController {
 
         if (!request.getNewPassword().equals(request.getConfirmPassword())) {
             //Instead of creating a class and then an object to return it (Always an object must be returned to be converted to JSON)
-            Map<String, String> error = Map.of("error", "Password confirmation does not match");
-            return ResponseEntity.badRequest().body(error);
+            return ResponseEntity.badRequest().body(new ErrorDto("Password confirmation does not match"));
         }
 
         user.setPassword(request.getNewPassword());

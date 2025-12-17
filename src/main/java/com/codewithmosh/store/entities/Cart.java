@@ -24,16 +24,6 @@ public class Cart {
     @Column(name = "created_at", insertable = false, updatable = false) //managed by DB
     private LocalDate createdAt;
 
-    /*
-    When we save a Parent object, the children are not saved in the db, so we need to do .save()
-    On child (owner) side, but we can change this behavior by using cascade PERSIST or MERGE
-    when we have a record that is new OR can exists, but we are changing its fields liek quantity
-    - PERSIST = only for new children.
-    - MERGE = works for both new and existing children (insert or update).
-
-    orphanRemoval = true: If a child entity is no longer referenced by its parent (removed from the parent’s collection)
-    it should automatically be deleted from the database
-    */
     @OneToMany(mappedBy = "cart", cascade = CascadeType.MERGE, orphanRemoval = true)
     @OrderBy("id ASC")   // ensures CartItems are fetched in ascending order by id (ORDER BY is added to the Query)
     private Set<CartItem> items = new LinkedHashSet<>();
@@ -45,13 +35,7 @@ public class Cart {
 
         return totalPrice;
     }
-    /*
-        CartItem cartItem = cart.getItems().stream().filter(item -> item.getProduct().getId().equals(product.getId())).findFirst().orElse(null);
-        The above logic is used in 2 methods in the cart controller, we need to put it in a single place
-        the best place to put it is here because of the following principle:
 
-        INFORMATION EXPERT PRINCIPLE: Assign the responsibility to the class that has the necessary data to do the job.
-    */
     public CartItem getItem(Long productId) {
         return this.items.stream()
                 .filter(item -> item.getProduct().getId().equals(productId))
@@ -89,3 +73,59 @@ public class Cart {
         return items.isEmpty();
     }
 }
+/*
+IMPORTANT NOTE:
+
+1) cascade = CascadeType.REMOVE
+
+If you delete a parent entity from the db (for example using a repository delete()),
+Hibernate will also delete all its children from the database.
+
+Trigger:
+orderRepository.delete(order);
+
+Effect:
+Parent → deleted from db
+Children → deleted from db
+
+2) orphanRemoval = true
+
+If a child entity is removed from the parent’s collection,
+Hibernate will delete that child from the database at the same time.
+
+Example:
+@OneToMany(mappedBy = "cart", orphanRemoval = true)
+private Set<CartItem> items = new LinkedHashSet<>();
+
+Trigger:
+cart.getItems().remove(item);
+
+Effect:
+Child → deleted from db
+Parent → unchanged
+------------------------------------------------------------------------------------
+Important note (common pitfall)
+orderItemRepository.delete(item);
+
+❌ does not trigger orphanRemoval
+❌ does not affect the parent
+orphanRemoval ONLY works when you manipulate the parent’s collection.
+
+*/
+/*
+    CartItem cartItem = cart.getItems().stream().filter(item -> item.getProduct().getId().equals(product.getId())).findFirst().orElse(null);
+    The above logic is used in 2 methods in the cart controller, we need to put it in a single place
+    the best place to put it is here because of the following principle:
+
+    INFORMATION EXPERT PRINCIPLE: Assign the responsibility to the class that has the necessary data to do the job.
+*/
+/*
+    When we save a Parent object, the children are not saved in the db, so we need to do .save()
+    On child (owner) side, but we can change this behavior by using cascade PERSIST or MERGE
+    when we have a record that is new OR can exists, but we are changing its fields liek quantity
+    - PERSIST = only for new children.
+    - MERGE = works for both new and existing children (insert or update).
+
+    orphanRemoval = true: If a child entity is no longer referenced by its parent (removed from the parent’s collection)
+    it should automatically be deleted from the database
+*/

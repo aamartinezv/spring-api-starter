@@ -7,6 +7,7 @@ import com.codewithmosh.store.dtos.UserDto;
 import com.codewithmosh.store.entities.User;
 import com.codewithmosh.store.mappers.UserMapper;
 import com.codewithmosh.store.repositories.UserRepository;
+import com.codewithmosh.store.services.AuthService;
 import com.codewithmosh.store.services.Jwt;
 import com.codewithmosh.store.services.JwtService;
 import jakarta.servlet.http.Cookie;
@@ -32,6 +33,7 @@ public class AuthController {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final JwtConfig jwtConfig;
+    private final AuthService authService;
     /*
         UsernamePasswordAuthenticationToken implements Authentication(I) and has 2 constructors.
         We use the 2 args constructor for unauthenticated or anonymous users (login) and
@@ -74,11 +76,7 @@ public class AuthController {
 
     @GetMapping("/me")
     public ResponseEntity<UserDto> me() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication(); //get the authentication object created in JwtAuthenticationFilter after validation ok
-        Object principal = authentication.getPrincipal(); //Object because Principle can be a User Object or Email or ID of the authenticated user as we chose to store in our case, see JwtAuthenticationFilter
-        Long userId = (Long)principal;
-
-        User user = userRepository.findById(userId).orElseThrow();
+        User user = authService.getCurrentUser();
         return ResponseEntity.ok(userMapper.toDto(user));
     }
 

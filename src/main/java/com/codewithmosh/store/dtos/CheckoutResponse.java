@@ -1,8 +1,13 @@
 package com.codewithmosh.store.dtos;
 
-import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.Setter;
 
-@Data
+@Getter
+@Setter
+@AllArgsConstructor
 public class CheckoutResponse {
     private Long orderId;
+    private String checkoutUrl; //used by the client to pay using stripe website with that url returned from the session in checkout service
 }

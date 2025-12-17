@@ -62,11 +62,13 @@ public class SecurityConfig {
         http.sessionManagement(c -> c.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .csrf(c -> c.disable())
                 .authorizeHttpRequests(c -> c
+                        .requestMatchers("/error").permitAll()
                         .requestMatchers("/carts/**").permitAll()
                         .requestMatchers("/admin/**").hasRole(Role.ADMIN.name()) //authenticated + Admin authorization
                         .requestMatchers(HttpMethod.POST, "/users").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.POST, "/auth/refresh").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/checkout/webhook").permitAll() //to be accessible by stripe to send its response after payment
                         .anyRequest().authenticated()) //anything else requires authentication but Spring Security doesn't care how you authenticate (by A session ID Used when the app is stateful. or JWT used when the app is stateless. but in our case, we specified STATELESS)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class) //SEE NOTES BELOW
                 .exceptionHandling(c -> {
