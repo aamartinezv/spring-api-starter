@@ -1,7 +1,6 @@
 package com.codewithmosh.store.dtos;
 
-import com.codewithmosh.store.entities.OrderItem;
-import com.codewithmosh.store.entities.OrderStatus;
+import com.codewithmosh.store.entities.PaymentStatus;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -13,7 +12,7 @@ import java.util.List;
 @Setter
 public class OrderDto {
     private Long id;
-    private OrderStatus status;
+    private PaymentStatus status;
     private LocalDateTime createdAt;
     private List<OrderItemDto> items;
     private BigDecimal totalPrice;

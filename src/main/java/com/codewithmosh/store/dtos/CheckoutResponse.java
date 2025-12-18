@@ -9,5 +9,6 @@ import lombok.Setter;
 @AllArgsConstructor
 public class CheckoutResponse {
     private Long orderId;
+    private String sessionId;
     private String checkoutUrl; //used by the client to pay using stripe website with that url returned from the session in checkout service
 }

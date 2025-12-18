@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 //We could also use ConfigurationProperties instead of @Value like in JwtConfig
 @Configuration
 public class StripeConfig {
-    @Value("${stripe.secret}")
+    @Value("${stripe.secretKey}")
     private String secret;
 
     @PostConstruct
