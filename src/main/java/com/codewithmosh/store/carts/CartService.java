@@ -1,7 +1,8 @@
 package com.codewithmosh.store.carts;
 
+import com.codewithmosh.store.common.exceptions.CartNotFoundException;
 import com.codewithmosh.store.products.Product;
-import com.codewithmosh.store.products.ProductNotFoundException;
+import com.codewithmosh.store.common.exceptions.ProductNotFoundException;
 import com.codewithmosh.store.products.ProductRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,13 +23,10 @@ public class CartService {
     }
 
     public CartItemDto addToCart(UUID cartId, Long productId) {
-        Cart cart = cartRepository.findById(cartId).orElse(null);
-        if (cart == null)
-            throw new CartNotFoundException();
+        Cart cart = cartRepository.findById(cartId).orElseThrow(CartNotFoundException::new);
 
-        Product product = productRepository.findById(productId).orElse(null);
-        if (product == null)
-            throw new ProductNotFoundException();
+        Product product = productRepository.findById(productId)
+                .orElseThrow(ProductNotFoundException::new);
 
         //Read Notes at the bottom
         /*
@@ -43,13 +41,11 @@ public class CartService {
     }
 
     public CartItemDto updateItem(UUID cartId, Long productId, Integer quantity) {
-        Cart cart = cartRepository.findWithItemsById(cartId).orElse(null); //or the pre-defined findById() but custom findWithItemsById() used for optimization, see notes in CartRepository
-        if (cart == null)
-            throw new CartNotFoundException();
+        Cart cart = cartRepository.findWithItemsById(cartId).orElseThrow(CartNotFoundException::new); //or the pre-defined findById() but custom findWithItemsById() used for optimization, see notes in CartRepository
 
         CartItem cartItem = cart.getItem(productId);
         if (cartItem == null)
-            throw new ProductNotFoundException();
+            throw new ProductNotFoundException("Product not found in the cart");
 
         cartItem.setQuantity(quantity);
         cartRepository.save(cart); //save the parent will affect the child due to PERSIST in Cart
@@ -58,27 +54,19 @@ public class CartService {
 
     public CartDto getCart(UUID cartId) {
         //Cart cart = cartRepository.findById(cartId).orElse(null); (see comments inside CartRepository)
-        Cart cart = cartRepository.findWithItemsById(cartId).orElse(null);
-        if (cart == null)
-            throw new CartNotFoundException();
-
+        Cart cart = cartRepository.findWithItemsById(cartId).orElseThrow(CartNotFoundException::new);
         return cartMapper.toDto(cart);
     }
 
     public void removeItem(UUID cartId, Long productId) {
-        Cart cart = cartRepository.findWithItemsById(cartId).orElse(null);
-        if (cart == null)
-            throw new CartNotFoundException();
+        Cart cart = cartRepository.findWithItemsById(cartId).orElseThrow(CartNotFoundException::new);
 
         //If product not found, no need to throw error, return 204
         cart.removeItem(productId);
         cartRepository.save(cart);    //explicitly triggers a flush to the database to reflect the changes
     }
     public void clearCart(UUID cartId) {
-        Cart cart = cartRepository.findWithItemsById(cartId).orElse(null);
-        if (cart == null)
-            throw new CartNotFoundException();
-
+        Cart cart = cartRepository.findWithItemsById(cartId).orElseThrow(CartNotFoundException::new);
         cart.clear();
         cartRepository.save(cart);
     }

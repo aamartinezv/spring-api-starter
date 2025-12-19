@@ -1,5 +1,6 @@
 package com.codewithmosh.store.payments;
 
+import com.codewithmosh.store.common.exceptions.PaymentIntegrationException;
 import com.codewithmosh.store.orders.Order;
 import com.codewithmosh.store.orders.OrderItem;
 import com.codewithmosh.store.orders.PaymentStatus;
@@ -27,36 +28,30 @@ public class StripePaymentGateway implements PaymentGateway {
     private String webhookSecret;
 
     @Override
-    public CheckoutSession createCheckoutSession(Order order) {
+    public CheckoutSession createCheckoutSession(Order order) throws StripeException {
         //Create a checkout session
         //To tell stripe what the user is paying for with all details and getting checkout url to send back to the client
         //With this url, the client can go to stripe and make the payment
-        try {
-            SessionCreateParams.Builder builder = SessionCreateParams.builder()
-                    .setMode(SessionCreateParams.Mode.PAYMENT)
-                    .setSuccessUrl(frontendUrl + "/checkout-success?orderId=" + order.getId())       //A page on our frontend app that Stripe just redirects the user’s browser to it after payment.
-                    .setCancelUrl(frontendUrl + "/checkout-cancel")
-                    .putMetadata("order_id", order.getId().toString())                              //used to update the status of order after receiving the response from stripe, note: This metadata is attached to the Checkout Session, not automatically to the underlying PaymentIntent, so we need the next to attach it to PaymentIntent also
-                    .setPaymentIntentData(
-                            SessionCreateParams.PaymentIntentData.builder()
-                                    .putMetadata("order_id", order.getId().toString())              //To be saved in the metadata section inside stripe dashboard website. (https://dashboard.stripe.com/acct_1Sf2j0CsUtXIsbpa/test/payments/pi_3SfOn4CsUtXIsbpa0lYXoVJd) and also to attach it to the PaymentIntent so we can extract it when we cast to (PaymentIntent) in case of failure payment,
-                                    .build()
-                    );
+        SessionCreateParams.Builder builder = SessionCreateParams.builder()
+                .setMode(SessionCreateParams.Mode.PAYMENT)
+                .setSuccessUrl(frontendUrl + "/checkout-success?orderId=" + order.getId())       //A page on our frontend app that Stripe just redirects the user’s browser to it after payment.
+                .setCancelUrl(frontendUrl + "/checkout-cancel")
+                .putMetadata("order_id", order.getId().toString())                              //used to update the status of order after receiving the response from stripe, note: This metadata is attached to the Checkout Session, not automatically to the underlying PaymentIntent, so we need the next to attach it to PaymentIntent also
+                .setPaymentIntentData(
+                        SessionCreateParams.PaymentIntentData.builder()
+                                .putMetadata("order_id", order.getId().toString())              //To be saved in the metadata section inside stripe dashboard website. (https://dashboard.stripe.com/acct_1Sf2j0CsUtXIsbpa/test/payments/pi_3SfOn4CsUtXIsbpa0lYXoVJd) and also to attach it to the PaymentIntent so we can extract it when we cast to (PaymentIntent) in case of failure payment,
+                                .build()
+                );
 
-            //Add order items to the builder but with brief details
-            order.getItems().forEach(item -> {
-                SessionCreateParams.LineItem lineItem = createLineItem(item);
-                builder.addLineItem(lineItem);
-            });
+        //Add order items to the builder but with brief details
+        order.getItems().forEach(item -> {
+            SessionCreateParams.LineItem lineItem = createLineItem(item);
+            builder.addLineItem(lineItem);
+        });
 
-            SessionCreateParams sessionCreateParams = builder.build();
-            Session session = Session.create(sessionCreateParams);          //The Session.create() method is an operation defined within the Stripe Java SDK. The SDK internally checks the globally set Stripe.apiKey and uses that key to authenticate the HTTPS request it sends to the Stripe API servers.
-            return new CheckoutSession(session.getId(), session.getUrl());
-        }
-        catch (StripeException ex) {
-            System.out.println(ex.getMessage());            //usually we save it on log
-            throw new PaymentException(ex.getMessage());    //this will extend RuntimeException, it is unchecked, no need for throws in method, and we can catch it in controller using @ExceptionHandler
-        }
+        SessionCreateParams sessionCreateParams = builder.build();
+        Session session = Session.create(sessionCreateParams);          //The Session.create() method is an operation defined within the Stripe Java SDK. The SDK internally checks the globally set Stripe.apiKey and uses that key to authenticate the HTTPS request it sends to the Stripe API servers.
+        return new CheckoutSession(session.getId(), session.getUrl());
     }
 
     @Override
@@ -65,7 +60,7 @@ public class StripePaymentGateway implements PaymentGateway {
         String signature = webhookRequest.header().get("stripe-signature");
         Event event = Webhook.constructEvent(payload, signature, webhookSecret);
         StripeObject stripeObject = event.getDataObjectDeserializer().getObject().orElseThrow(
-                () -> new PaymentException("Could not deserialize Stripe event Check the SDK and API version.")
+                () -> new PaymentIntegrationException("Could not deserialize Stripe event Check the SDK and API version.")
         );
 
         switch (event.getType()) {

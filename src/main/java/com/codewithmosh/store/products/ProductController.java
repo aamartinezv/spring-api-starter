@@ -1,5 +1,7 @@
 package com.codewithmosh.store.products;
 
+import com.codewithmosh.store.common.exceptions.CategoryNotFoundException;
+import com.codewithmosh.store.common.exceptions.ProductNotFoundException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -32,10 +34,7 @@ public class ProductController {
 
     @GetMapping("/{id}")
     public ResponseEntity<ProductDto> getProduct(@PathVariable Long id) {
-        Product product = productRepository.findById(id).orElse(null);
-        if (product == null)
-            return ResponseEntity.notFound().build();
-
+        Product product = productRepository.findById(id).orElseThrow(ProductNotFoundException::new);
         return ResponseEntity.ok(productMapper.toDto(product));
     }
 
@@ -43,8 +42,9 @@ public class ProductController {
     public ResponseEntity<ProductDto> createProduct(
             @RequestBody ProductRequest request,
             UriComponentsBuilder uriBuilder) {
-        Byte categoryId = request.getCategoryId();
-        Category category = categoryRepository.findById(categoryId).orElse(null);
+
+        Category category = categoryRepository.findById(request.getCategoryId())
+                .orElseThrow(CategoryNotFoundException::new);
 
         if (category == null)
             return ResponseEntity.badRequest().build();
@@ -60,16 +60,13 @@ public class ProductController {
 
     @PutMapping("/{id}")
     public ResponseEntity<ProductDto> updateProduct(
-            @PathVariable(name = "id") Long id,
+            @PathVariable Long id,
             @RequestBody ProductRequest request) {
 
-        Product product = productRepository.findById(id).orElse(null);
-        if (product == null)
-            return ResponseEntity.notFound().build();
+        Product product = productRepository.findById(id).orElseThrow(ProductNotFoundException::new);
 
-        Category category = categoryRepository.findById(request.getCategoryId()).orElse(null);
-        if (category == null)
-            return ResponseEntity.badRequest().build();
+        Category category = categoryRepository.findById(request.getCategoryId())
+                .orElseThrow(CategoryNotFoundException::new);
 
         productMapper.update(request, product);
         product.setCategory(category);
@@ -79,11 +76,8 @@ public class ProductController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteProduct(@PathVariable(name = "id") Long id) {
-        var product = productRepository.findById(id).orElse(null);
-        if (product == null)
-            return ResponseEntity.notFound().build();
-
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+        var product = productRepository.findById(id).orElseThrow(ProductNotFoundException::new);
         productRepository.delete(product);
         return ResponseEntity.noContent().build();
     }

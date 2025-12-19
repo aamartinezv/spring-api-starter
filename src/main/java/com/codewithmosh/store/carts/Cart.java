@@ -1,5 +1,6 @@
 package com.codewithmosh.store.carts;
 
+import com.codewithmosh.store.common.exceptions.ProductNotFoundException;
 import com.codewithmosh.store.products.Product;
 import jakarta.persistence.*;
 import lombok.*;
@@ -40,7 +41,7 @@ public class Cart {
     public CartItem getItem(Long productId) {
         return this.items.stream()
                 .filter(item -> item.getProduct().getId().equals(productId))
-                .findFirst().orElse(null);
+                .findFirst().orElseThrow(ProductNotFoundException::new);
     }
 
     //if Product already exists (We found it inside CartItem) then we need to update the quantity

@@ -1,6 +1,7 @@
 package com.codewithmosh.store.orders;
 
 import com.codewithmosh.store.common.ApiError;
+import com.codewithmosh.store.common.exceptions.OrderNotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -26,17 +27,5 @@ public class OrderController {
     public ResponseEntity<OrderDto> getOrder(@PathVariable Long orderId) {
         OrderDto orderDto = orderService.getOrder(orderId);
         return ResponseEntity.ok(orderDto);
-    }
-
-    @ExceptionHandler(OrderNotFoundException.class)
-    public ResponseEntity<ApiError> handleNotFound(OrderNotFoundException ex) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).
-                body(new ApiError(HttpStatus.NOT_FOUND.value(), ex.getMessage()));
-    }
-
-    @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException ex) {
-        return ResponseEntity.status(HttpStatus.FORBIDDEN).
-                body(new ApiError(HttpStatus.FORBIDDEN.value(), ex.getMessage()));
     }
 }

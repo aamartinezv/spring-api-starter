@@ -73,14 +73,6 @@ public class AuthController {
         User user = authService.getCurrentUser();
         return ResponseEntity.ok(userMapper.toDto(user));
     }
-
-    //BadCredentialsException is thrown automatically if the username or password are incorrect, it is pre-created, and caught by this annotation method
-    //We are creating this exception handler because AuthenticationManager is sending 403 instead of 401 in case of invalid credentials, we need to return 401 instead
-    @ExceptionHandler(BadCredentialsException.class)
-    public ResponseEntity<ApiError> handleBadCredentialsException() {
-        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                .body(new ApiError(HttpStatus.UNAUTHORIZED.value(), "Invalid username or password"));
-    }
 }
 /*
 1️⃣ Login step

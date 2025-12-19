@@ -1,7 +1,8 @@
 package com.codewithmosh.store.carts;
 
 import com.codewithmosh.store.common.ApiError;
-import com.codewithmosh.store.products.ProductNotFoundException;
+import com.codewithmosh.store.common.exceptions.CartNotFoundException;
+import com.codewithmosh.store.common.exceptions.ProductNotFoundException;
 import com.stripe.exception.StripeException;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -72,19 +73,6 @@ public class CartController {
 
         cartService.clearCart(cartId);
         return ResponseEntity.noContent().build();
-    }
-
-    @ExceptionHandler(CartNotFoundException.class)
-    public ResponseEntity<ApiError> handleCartNotFound() {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
-                new ApiError(HttpStatus.NOT_FOUND.value(), "Cart not found"));
-    }
-
-    @ExceptionHandler(ProductNotFoundException.class)
-    public ResponseEntity<ApiError> handleProductNotFound() {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(
-                new ApiError(HttpStatus.BAD_REQUEST.value(), "Product not found in the cart")
-        );
     }
 }
 

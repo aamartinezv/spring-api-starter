@@ -1,6 +1,7 @@
 package com.codewithmosh.store.orders;
 
 import com.codewithmosh.store.authentication.AuthService;
+import com.codewithmosh.store.common.exceptions.OrderNotFoundException;
 import com.codewithmosh.store.users.User;
 import lombok.AllArgsConstructor;
 import org.springframework.security.access.AccessDeniedException;

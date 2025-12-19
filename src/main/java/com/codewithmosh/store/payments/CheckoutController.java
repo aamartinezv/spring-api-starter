@@ -1,12 +1,9 @@
 package com.codewithmosh.store.payments;
 
-import com.codewithmosh.store.common.ApiError;
-import com.codewithmosh.store.carts.CartEmptyException;
-import com.codewithmosh.store.carts.CartNotFoundException;
 import com.stripe.exception.SignatureVerificationException;
+import com.stripe.exception.StripeException;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,7 +17,8 @@ public class CheckoutController {
     private final CheckoutService checkoutService;
 
     @PostMapping
-    public ResponseEntity<CheckoutResponse> checkout(@Valid @RequestBody CheckoutRequest request) {
+    public ResponseEntity<CheckoutResponse> checkout(
+            @Valid @RequestBody CheckoutRequest request) throws StripeException {
         CheckoutResponse response = checkoutService.checkout(request);
         return ResponseEntity.ok(response);
     }
@@ -35,24 +33,6 @@ public class CheckoutController {
     ) throws SignatureVerificationException {
         checkoutService.handleWebhookEvent(new WebhookRequest(header, payload));
         //No need for ResponseEntity.ok().build(), , in Spring, if a method is marked @PostMapping and returns void (and doesn't throw an exception), Spring automatically returns a 200 OK.
-    }
-
-    @ExceptionHandler({CartNotFoundException.class, CartEmptyException.class})
-    public ResponseEntity<ApiError> handleException(Exception ex) {
-        return ResponseEntity.badRequest()
-                .body(new ApiError(HttpStatus.BAD_REQUEST.value(), ex.getMessage())); //ex.message() is received from the constructor of CartNotFoundException and CartEmptyException
-    }
-
-    @ExceptionHandler(SignatureVerificationException.class)
-    public ResponseEntity<Void> handleSignatureException(SignatureVerificationException ex) {
-        //We must log it during production and for all others exceptions, not recommended to return a body for security purpose
-        return ResponseEntity.badRequest().build();
-    }
-
-    @ExceptionHandler(PaymentException.class)
-    public ResponseEntity<ApiError> handlePaymentException(PaymentException ex) {
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ApiError(HttpStatus.INTERNAL_SERVER_ERROR.value(), ex.getMessage()));
     }
 }
 /*

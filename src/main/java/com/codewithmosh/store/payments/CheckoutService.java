@@ -2,10 +2,14 @@ package com.codewithmosh.store.payments;
 
 import com.codewithmosh.store.authentication.AuthService;
 import com.codewithmosh.store.carts.*;
+import com.codewithmosh.store.common.exceptions.CartEmptyException;
+import com.codewithmosh.store.common.exceptions.CartNotFoundException;
 import com.codewithmosh.store.orders.Order;
+import com.codewithmosh.store.common.exceptions.OrderNotFoundException;
 import com.codewithmosh.store.orders.OrderRepository;
 import com.stripe.exception.SignatureVerificationException;
-import jakarta.transaction.Transactional;
+import com.stripe.exception.StripeException;
+import org.springframework.transaction.annotation.Transactional;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,11 +22,10 @@ public class CheckoutService {
     private final CartService cartService;
     private final PaymentGateway paymentGateway;
 
-    @Transactional
-    public CheckoutResponse checkout(CheckoutRequest request) {
-        Cart cart = cartRepository.findWithItemsById(request.getCartId()).orElse(null);
-        if (cart == null)
-            throw new CartNotFoundException();                              //we catch it inside the CheckoutController and return the corresponded ResponseEntity
+    @Transactional(rollbackFor = StripeException.class) //By default, Spring ONLY rolls back for: Unchecked exceptions (RuntimeException and subclasses) Errors (Error and subclasses)
+    public CheckoutResponse checkout(CheckoutRequest request) throws StripeException {
+        Cart cart = cartRepository.findWithItemsById(request.getCartId())       //we catch it inside the CheckoutController and return the corresponded ResponseEntity
+                .orElseThrow(CartNotFoundException::new);
 
         if (cart.isEmpty())
             throw new CartEmptyException();
@@ -31,23 +34,19 @@ public class CheckoutService {
         Order order = Order.createFromCart(cart, authService.getCurrentUser());
         orderRepository.save(order);
 
-        try {
-            //CheckoutSession is a custom class created in this app
-            CheckoutSession checkoutSession = paymentGateway.createCheckoutSession(order);
-            cartService.clearCart(cart.getId());
-            return new CheckoutResponse(order.getId(), checkoutSession.getSessionId(), checkoutSession.getCheckoutUrl());
-        }
-        catch (PaymentException ex) {
-            orderRepository.delete(order);                                  //Delete order with its order_items but not clearing the cart so he can check out later in case of failure, I cannot use try catch only in CheckoutController because I cannot delete the order there in case of failure
-            throw ex;                                                       //catch it in the controller and handled by @ExceptionHandler
-        }
+        //CheckoutSession is a custom class created in this app
+        CheckoutSession checkoutSession = paymentGateway.createCheckoutSession(order);
+        cartService.clearCart(cart.getId());
+        return new CheckoutResponse(order.getId(), checkoutSession.getSessionId(), checkoutSession.getCheckoutUrl());
+        //orderRepository.delete(order); No need for it, @Transactional will do it (rollbacke) in case of failure. Delete order with its order_items but not clearing the cart so he can check out later in case of failure, I cannot use try catch only in CheckoutController because I cannot delete the order there in case of failure
     }
 
-    @Transactional
+    @Transactional(rollbackFor = SignatureVerificationException.class)
     public void handleWebhookEvent(WebhookRequest webhookRequest) throws SignatureVerificationException {
         paymentGateway.parseWebhookRequest(webhookRequest)
                 .ifPresent(paymentResult -> {
-                    Order order = orderRepository.findById(paymentResult.orderId()).orElseThrow();
+                    Order order = orderRepository.findById(paymentResult.orderId())
+                            .orElseThrow(OrderNotFoundException::new);
                     order.setStatus(paymentResult.paymentStatus());
                     orderRepository.save(order);
                 });

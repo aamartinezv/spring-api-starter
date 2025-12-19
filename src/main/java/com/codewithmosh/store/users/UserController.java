@@ -1,6 +1,7 @@
 package com.codewithmosh.store.users;
 
 import com.codewithmosh.store.common.ApiError;
+import com.codewithmosh.store.common.exceptions.UserNotFoundException;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -49,10 +50,7 @@ public class UserController {
 
     @GetMapping("/{id}")
     public ResponseEntity<UserDto> getUser(@PathVariable Long id) {
-        User user = userRepository.findById(id).orElse(null);
-        if (user == null)
-            return ResponseEntity.notFound().build();
-
+        User user = userRepository.findById(id).orElseThrow(UserNotFoundException::new);
         return ResponseEntity.ok(userMapper.toDto(user));
     }
 
@@ -89,9 +87,7 @@ public class UserController {
             @PathVariable Long id,
             @RequestBody UpdateUserRequest request) {
 
-        User user = userRepository.findById(id).orElse(null);
-        if (user == null)
-            return ResponseEntity.notFound().build();
+        User user = userRepository.findById(id).orElseThrow(UserNotFoundException::new);
 
         userMapper.updateUser(request, user);
         userRepository.save(user);
@@ -100,9 +96,7 @@ public class UserController {
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable Long id) {
-        var user = userRepository.findById(id).orElse(null);
-        if (user == null)
-            return ResponseEntity.notFound().build();
+        var user = userRepository.findById(id).orElseThrow(UserNotFoundException::new);
 
         userRepository.delete(user);
         return ResponseEntity.noContent().build();
@@ -113,9 +107,7 @@ public class UserController {
             @PathVariable Long id,
             @RequestBody ChangePasswordRequest request
             ) {
-        var user = userRepository.findById(id).orElse(null);
-        if (user == null)
-            return ResponseEntity.notFound().build();
+        var user = userRepository.findById(id).orElseThrow(UserNotFoundException::new);
 
         if (!user.getPassword().equals(request.getOldPassword()))
             return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);   //no factory method for unauthorized

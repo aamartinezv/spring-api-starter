@@ -2,11 +2,12 @@ package com.codewithmosh.store.payments;
 
 import com.codewithmosh.store.orders.Order;
 import com.stripe.exception.SignatureVerificationException;
+import com.stripe.exception.StripeException;
 
 import java.util.Optional;
 
 public interface PaymentGateway {
-    CheckoutSession createCheckoutSession(Order order); //instead of returning a String url, we put it inside an object called CheckoutSession so when the session is created, we create this obj with the checkout url so we can return it to the client
+    CheckoutSession createCheckoutSession(Order order) throws StripeException; //instead of returning a String url, we put it inside an object called CheckoutSession so when the session is created, we create this obj with the checkout url so we can return it to the client
     Optional<PaymentResult> parseWebhookRequest(WebhookRequest webhookRequest) throws SignatureVerificationException;
 }
 

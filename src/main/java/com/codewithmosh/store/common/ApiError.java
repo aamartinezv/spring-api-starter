@@ -1,15 +1,17 @@
 package com.codewithmosh.store.common;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Getter;
 
 import java.util.Map;
 
 @Getter
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class ApiError
 {
     private final int status;
     private final String message;
-    private Map<String, String> errors; //errors is only for field-specific validation errors (like email, password, name in forms).
+    private Map<String, String> errors; //errors are only for field-specific validation errors (like email, password, name in forms).
 
     public ApiError(int status, String message) {
         this.status = status;
