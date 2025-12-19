@@ -1,8 +1,9 @@
 package com.codewithmosh.store.carts;
 
-import com.codewithmosh.store.common.ApiError;
-import com.codewithmosh.store.common.exceptions.CartNotFoundException;
-import com.codewithmosh.store.common.exceptions.ProductNotFoundException;
+import com.codewithmosh.store.carts.dto.AddItemToCartRequest;
+import com.codewithmosh.store.carts.dto.CartItemResponse;
+import com.codewithmosh.store.carts.dto.CartResponse;
+import com.codewithmosh.store.carts.dto.UpdateCartItemRequest;
 import com.stripe.exception.StripeException;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -24,37 +25,37 @@ public class CartController {
 
     //First we create an empty cart, POST body is not required, later we can add items(products) to it via different API, it doesn't make sense to create cart and at the same time at product to it!!!
     @PostMapping
-    public ResponseEntity<CartDto> createCart(
+    public ResponseEntity<CartResponse> createCart(
             UriComponentsBuilder uriBuilder
     ) {
-        CartDto cartDto = cartService.createCart();
-        URI uri = uriBuilder.path("/carts/{id}").buildAndExpand(cartDto.getId()).toUri();
-        return ResponseEntity.created(uri).body(cartDto);
+        CartResponse cartResponse = cartService.createCart();
+        URI uri = uriBuilder.path("/carts/{id}").buildAndExpand(cartResponse.getId()).toUri();
+        return ResponseEntity.created(uri).body(cartResponse);
     }
 
     @PostMapping("/{cartId}/items")
-    public ResponseEntity<CartItemDto> addToCart(
+    public ResponseEntity<CartItemResponse> addToCart(
             @PathVariable UUID cartId,
             @Valid @RequestBody AddItemToCartRequest request) throws StripeException {
 
-        CartItemDto cartItemDto = cartService.addToCart(cartId, request.getProductId());
-        return ResponseEntity.status(HttpStatus.CREATED).body(cartItemDto);
+        CartItemResponse cartItemResponse = cartService.addToCart(cartId, request.getProductId());
+        return ResponseEntity.status(HttpStatus.CREATED).body(cartItemResponse);
     }
 
     @PutMapping("/{cartId}/items/{productId}") //Or Patch (to update the quantity of a product)
-    public ResponseEntity<CartItemDto> updateItem(
+    public ResponseEntity<CartItemResponse> updateItem(
             @PathVariable UUID cartId,
             @PathVariable Long productId,
             @Valid @RequestBody UpdateCartItemRequest request) {
 
-        CartItemDto cartItemDto = cartService.updateItem(cartId, productId, request.getQuantity());
-        return ResponseEntity.ok(cartItemDto);
+        CartItemResponse cartItemResponse = cartService.updateItem(cartId, productId, request.getQuantity());
+        return ResponseEntity.ok(cartItemResponse);
     }
 
     @GetMapping("/{cartId}")
-    public ResponseEntity<CartDto> getCart(@PathVariable UUID cartId) {
-        CartDto cartDto = cartService.getCart(cartId);
-        return ResponseEntity.ok(cartDto);
+    public ResponseEntity<CartResponse> getCart(@PathVariable UUID cartId) {
+        CartResponse cartResponse = cartService.getCart(cartId);
+        return ResponseEntity.ok(cartResponse);
     }
 
     @DeleteMapping("/{cartId}/items/{productId}")

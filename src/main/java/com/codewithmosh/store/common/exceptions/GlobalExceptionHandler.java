@@ -1,6 +1,5 @@
-package com.codewithmosh.store.common;
+package com.codewithmosh.store.common.exceptions;
 
-import com.codewithmosh.store.common.exceptions.*;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.exception.StripeException;
 import org.springframework.http.HttpStatus;

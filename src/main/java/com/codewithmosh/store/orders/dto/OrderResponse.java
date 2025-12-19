@@ -1,5 +1,6 @@
-package com.codewithmosh.store.orders;
+package com.codewithmosh.store.orders.dto;
 
+import com.codewithmosh.store.orders.PaymentStatus;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,10 +10,10 @@ import java.util.List;
 
 @Getter
 @Setter
-public class OrderDto {
+public class OrderResponse {
     private Long id;
     private PaymentStatus status;
     private LocalDateTime createdAt;
-    private List<OrderItemDto> items;
+    private List<OrderItemResponse> items;
     private BigDecimal totalPrice;
 }

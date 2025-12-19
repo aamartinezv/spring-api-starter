@@ -1,4 +1,4 @@
-package com.codewithmosh.store.payments;
+package com.codewithmosh.store.payments.dto;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;

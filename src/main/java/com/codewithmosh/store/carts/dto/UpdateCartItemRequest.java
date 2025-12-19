@@ -1,4 +1,4 @@
-package com.codewithmosh.store.carts;
+package com.codewithmosh.store.carts.dto;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;

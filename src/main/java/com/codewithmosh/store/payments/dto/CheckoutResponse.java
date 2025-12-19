@@ -1,4 +1,4 @@
-package com.codewithmosh.store.payments;
+package com.codewithmosh.store.payments.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

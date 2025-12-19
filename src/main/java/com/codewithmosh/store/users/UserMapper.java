@@ -1,11 +1,14 @@
 package com.codewithmosh.store.users;
 
+import com.codewithmosh.store.users.dto.RegisterUserRequest;
+import com.codewithmosh.store.users.dto.UpdateUserRequest;
+import com.codewithmosh.store.users.dto.UserResponse;
 import org.mapstruct.Mapper;
 import org.mapstruct.MappingTarget;
 
 @Mapper(componentModel = "spring")
 public interface UserMapper {
-    UserDto toDto(User user);
+    UserResponse toDto(User user);
     User toEntity(RegisterUserRequest request);
     void updateUser(UpdateUserRequest request, @MappingTarget User user);
 }

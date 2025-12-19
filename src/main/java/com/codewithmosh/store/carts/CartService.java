@@ -1,5 +1,7 @@
 package com.codewithmosh.store.carts;
 
+import com.codewithmosh.store.carts.dto.CartItemResponse;
+import com.codewithmosh.store.carts.dto.CartResponse;
 import com.codewithmosh.store.common.exceptions.CartNotFoundException;
 import com.codewithmosh.store.products.Product;
 import com.codewithmosh.store.common.exceptions.ProductNotFoundException;
@@ -16,13 +18,13 @@ public class CartService {
     private CartMapper cartMapper;
     private ProductRepository productRepository;
 
-    public CartDto createCart() {
+    public CartResponse createCart() {
         Cart cart = new Cart();
         cartRepository.save(cart);
         return cartMapper.toDto(cart);
     }
 
-    public CartItemDto addToCart(UUID cartId, Long productId) {
+    public CartItemResponse addToCart(UUID cartId, Long productId) {
         Cart cart = cartRepository.findById(cartId).orElseThrow(CartNotFoundException::new);
 
         Product product = productRepository.findById(productId)
@@ -40,7 +42,7 @@ public class CartService {
         return cartMapper.toDto(cartItem);
     }
 
-    public CartItemDto updateItem(UUID cartId, Long productId, Integer quantity) {
+    public CartItemResponse updateItem(UUID cartId, Long productId, Integer quantity) {
         Cart cart = cartRepository.findWithItemsById(cartId).orElseThrow(CartNotFoundException::new); //or the pre-defined findById() but custom findWithItemsById() used for optimization, see notes in CartRepository
 
         CartItem cartItem = cart.getItem(productId);
@@ -52,7 +54,7 @@ public class CartService {
         return cartMapper.toDto(cartItem);
     }
 
-    public CartDto getCart(UUID cartId) {
+    public CartResponse getCart(UUID cartId) {
         //Cart cart = cartRepository.findById(cartId).orElse(null); (see comments inside CartRepository)
         Cart cart = cartRepository.findWithItemsById(cartId).orElseThrow(CartNotFoundException::new);
         return cartMapper.toDto(cart);

@@ -1,5 +1,7 @@
 package com.codewithmosh.store.payments;
 
+import com.codewithmosh.store.payments.dto.CheckoutRequest;
+import com.codewithmosh.store.payments.dto.CheckoutResponse;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.exception.StripeException;
 import jakarta.validation.Valid;

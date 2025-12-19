@@ -1,4 +1,4 @@
-package com.codewithmosh.store.common;
+package com.codewithmosh.store.common.exceptions;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import lombok.Getter;

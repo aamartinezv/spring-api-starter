@@ -2,6 +2,8 @@ package com.codewithmosh.store.products;
 
 import com.codewithmosh.store.common.exceptions.CategoryNotFoundException;
 import com.codewithmosh.store.common.exceptions.ProductNotFoundException;
+import com.codewithmosh.store.products.dto.ProductRequest;
+import com.codewithmosh.store.products.dto.ProductResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -19,7 +21,7 @@ public class ProductController {
     private final CategoryRepository categoryRepository;
 
     @GetMapping
-    public List<ProductDto> getAllProducts(@RequestParam (required = false,
+    public List<ProductResponse> getAllProducts(@RequestParam (required = false,
             name="categoryId") Byte categoryId) {
 
         List<Product> products;
@@ -33,13 +35,13 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProductDto> getProduct(@PathVariable Long id) {
+    public ResponseEntity<ProductResponse> getProduct(@PathVariable Long id) {
         Product product = productRepository.findById(id).orElseThrow(ProductNotFoundException::new);
         return ResponseEntity.ok(productMapper.toDto(product));
     }
 
     @PostMapping
-    public ResponseEntity<ProductDto> createProduct(
+    public ResponseEntity<ProductResponse> createProduct(
             @RequestBody ProductRequest request,
             UriComponentsBuilder uriBuilder) {
 
@@ -59,7 +61,7 @@ public class ProductController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ProductDto> updateProduct(
+    public ResponseEntity<ProductResponse> updateProduct(
             @PathVariable Long id,
             @RequestBody ProductRequest request) {
 

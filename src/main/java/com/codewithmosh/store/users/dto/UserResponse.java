@@ -1,11 +1,11 @@
-package com.codewithmosh.store.users;
+package com.codewithmosh.store.users.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
 @AllArgsConstructor
 @Getter
-public class UserDto {
+public class UserResponse {
     private Long id;
     private String name;
     private String email;

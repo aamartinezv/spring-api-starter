@@ -1,4 +1,4 @@
-package com.codewithmosh.store.users;
+package com.codewithmosh.store.users.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

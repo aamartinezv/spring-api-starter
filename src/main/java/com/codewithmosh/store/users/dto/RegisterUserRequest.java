@@ -1,5 +1,6 @@
-package com.codewithmosh.store.users;
+package com.codewithmosh.store.users.dto;
 
+import com.codewithmosh.store.common.validation.Lowercase;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import jakarta.validation.constraints.Email;

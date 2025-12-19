@@ -30,9 +30,9 @@ public class Profile {
     @Column(name = "loyalty_points")
     private Integer loyaltyPoints;
 
-    @OneToOne(fetch = FetchType.LAZY)
+    @OneToOne
     @JoinColumn(name = "id")
-    @MapsId
+    @MapsId //Used when an entity’s primary key is the same as a foreign key to another entity.
     @ToString.Exclude
     private User user;
 }

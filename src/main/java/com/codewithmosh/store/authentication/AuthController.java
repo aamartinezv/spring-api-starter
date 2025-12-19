@@ -1,7 +1,6 @@
 package com.codewithmosh.store.authentication;
 
-import com.codewithmosh.store.common.ApiError;
-import com.codewithmosh.store.users.UserDto;
+import com.codewithmosh.store.users.dto.UserResponse;
 import com.codewithmosh.store.users.User;
 import com.codewithmosh.store.users.UserMapper;
 import com.codewithmosh.store.users.UserRepository;
@@ -12,7 +11,6 @@ import lombok.AllArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -69,7 +67,7 @@ public class AuthController {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<UserDto> me() {
+    public ResponseEntity<UserResponse> me() {
         User user = authService.getCurrentUser();
         return ResponseEntity.ok(userMapper.toDto(user));
     }

@@ -1,4 +1,4 @@
-package com.codewithmosh.store.products;
+package com.codewithmosh.store.products.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -7,7 +7,7 @@ import java.math.BigDecimal;
 
 @AllArgsConstructor
 @Getter
-public class ProductDto {
+public class ProductResponse {
     private Long id;
     private String name;
     private String description;
@@ -16,7 +16,7 @@ public class ProductDto {
 }
 
 /*
-public class ProductDto {
+public class ProductResponse {
     private Long id;
     private String name;
     private String description;

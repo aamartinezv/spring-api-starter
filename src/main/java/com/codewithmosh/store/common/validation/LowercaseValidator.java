@@ -1,4 +1,4 @@
-package com.codewithmosh.store.users;
+package com.codewithmosh.store.common.validation;
 
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;

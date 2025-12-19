@@ -11,6 +11,7 @@ import java.io.IOException;
 
 /*
 FILTER: This class is not used anywhere, just for learning
+
 A class that runs before controllers and can inspect or modify HTTP requests.
 Filters can intercept requests before they reach controllers and inspect or modify the response after the controller.
 Spring has many built-in filters

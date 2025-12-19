@@ -1,7 +1,11 @@
 package com.codewithmosh.store.users;
 
-import com.codewithmosh.store.common.ApiError;
+import com.codewithmosh.store.common.exceptions.ApiError;
 import com.codewithmosh.store.common.exceptions.UserNotFoundException;
+import com.codewithmosh.store.users.dto.ChangePasswordRequest;
+import com.codewithmosh.store.users.dto.RegisterUserRequest;
+import com.codewithmosh.store.users.dto.UpdateUserRequest;
+import com.codewithmosh.store.users.dto.UserResponse;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Sort;
@@ -25,7 +29,7 @@ public class UserController {
 
     // http://localhost:8080/users?sort=name,desc
     @GetMapping
-    public List<UserDto> getAllUsers(
+    public List<UserResponse> getAllUsers(
             @RequestParam(required = false, name="sort", defaultValue = "id,asc") String sort) {
 
         String[] parts = sort.split(",");
@@ -49,7 +53,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserDto> getUser(@PathVariable Long id) {
+    public ResponseEntity<UserResponse> getUser(@PathVariable Long id) {
         User user = userRepository.findById(id).orElseThrow(UserNotFoundException::new);
         return ResponseEntity.ok(userMapper.toDto(user));
     }
@@ -77,13 +81,13 @@ public class UserController {
         user.setRole(Role.USER);
         userRepository.save(user);
 
-        UserDto userDto = userMapper.toDto(user);                        //what to return from server to client
+        UserResponse userResponse = userMapper.toDto(user);                        //what to return from server to client
         URI uri = uriBuilder.path("users/{id}").buildAndExpand(user.getId()).toUri();
-        return ResponseEntity.created(uri).body(userDto);                //created() needs URI location: see below important
+        return ResponseEntity.created(uri).body(userResponse);                //created() needs URI location: see below important
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UserDto> updateUser(
+    public ResponseEntity<UserResponse> updateUser(
             @PathVariable Long id,
             @RequestBody UpdateUserRequest request) {
 
