@@ -1,0 +1,60 @@
+When you go to a shop and buy things, you get ONE receipt, right?
+
+Example receipt:
+
+Receipt #1254
+Date: 2025-12-15
+Customer: John
+
+1x iPhone      $1000
+2x Cable       $20
+1x Charger     $30
+
+Total: $1090
+
+Now map this to database tables
+🟦 orders table = the receipt header
+
+This represents one purchase.
+
+orders
+---------------------------------
+id            1254
+customer_id   42
+status        PAID
+created_at    2025-12-15
+total_price   1070.00                                          (total_price per order (sum of all items): SUM(order_items.total_price))
+
+👉 One row = one order
+
+🟩 order_items table = the receipt lines
+
+Each product line on the receipt becomes one row.
+
+order_items
+---------------------------------
+id   order_id  product_id  unit_price  quantity  total_price    (total_price per product: unit_price x quantity)
+1    1254      10          1000.00     1         1000.00
+2    1254      22          20.00       2         40.00
+3    1254      35          30.00       1         30.00
+
+👉 Each row = one product inside the order
+
+Why this must be 1 → many
+
+An order can contain:
+
+1 product
+5 products
+100 products
+
+But:
+
+A single order has only one customer
+Only one date
+Only one status
+
+So we split:
+
+orders	        Order-level data
+order_items	    Product-level data
