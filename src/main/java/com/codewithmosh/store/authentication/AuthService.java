@@ -1,6 +1,7 @@
 package com.codewithmosh.store.authentication;
 
 import com.codewithmosh.store.users.User;
+import com.codewithmosh.store.users.UserPrincipal;
 import com.codewithmosh.store.users.UserRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -14,8 +15,7 @@ public class AuthService {
 
     public User getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication(); //get the authentication object created in JwtAuthenticationFilter after validation ok
-        Object principal = authentication.getPrincipal(); //Object because Principle can be a User Object or Email or ID of the authenticated user as we chose to store in our case, see JwtAuthenticationFilter
-        Long userId = (Long)principal;
-        return userRepository.findById(userId).orElseThrow();
+        UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+        return userRepository.findById(principal.id()).orElseThrow();
     }
 }

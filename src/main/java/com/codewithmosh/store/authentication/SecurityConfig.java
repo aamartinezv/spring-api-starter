@@ -1,17 +1,18 @@
 package com.codewithmosh.store.authentication;
 
-import com.codewithmosh.store.users.Role;
+import com.codewithmosh.store.common.SecurityRules;
 import lombok.AllArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -20,13 +21,17 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
+import java.util.List;
+
 @Configuration
+@EnableMethodSecurity //tells Spring to look at method-level annotations like @PreAuthorize, @PostAuthorize or @RolesAllowed
 @EnableWebSecurity
 @AllArgsConstructor
 public class SecurityConfig {
 
     private final UserDetailsService userDetailsService; //auto-injected with UserService Obj which was implemented in service package
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final List<SecurityRules> featureSecurityRules;         //at runtimes, Spring will add all @Bean of the classes that implements SecurityRules
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -58,21 +63,16 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.sessionManagement(c -> c.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-                .csrf(c -> c.disable())
-                .authorizeHttpRequests(c -> c
-                        .requestMatchers("/error").permitAll()
-                        .requestMatchers("/carts/**").permitAll()
-                        .requestMatchers("/admin/**").hasRole(Role.ADMIN.name()) //authenticated + Admin authorization
-                        .requestMatchers(HttpMethod.POST, "/users").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/auth/refresh").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/checkout/webhook").permitAll() //to be accessible by stripe to send its response after payment otherwise stripe has to log in which does not make sense!!!
-                        .anyRequest().authenticated()) //anything else requires authentication but Spring Security doesn't care how you authenticate (by A session ID Used when the app is stateful. or JWT used when the app is stateless. but in our case, we specified STATELESS)
+                .csrf(AbstractHttpConfigurer::disable)
+                .authorizeHttpRequests(c -> {
+                    featureSecurityRules.forEach(rule -> rule.configure(c));
+                    c.anyRequest().authenticated();
+                })
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class) //SEE NOTES BELOW
                 .exceptionHandling(c -> {
-                    c.authenticationEntryPoint(
+                    c.authenticationEntryPoint(                                             //Unauthenticated
                             new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED));
-                    c.accessDeniedHandler(((request, response, accessDeniedException) ->
+                    c.accessDeniedHandler(((request, response, accessDeniedException) ->    //Unauthorized
                             response.setStatus(HttpStatus.FORBIDDEN.value())));
                 });
 

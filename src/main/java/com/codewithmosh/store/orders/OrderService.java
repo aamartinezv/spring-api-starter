@@ -25,7 +25,7 @@ public class OrderService {
     }
 
     public OrderResponse getOrder(Long orderId) {
-        Order order = orderRepository.getOrderById(orderId).orElseThrow(() -> new OrderNotFoundException());
+        Order order = orderRepository.getOrderById(orderId).orElseThrow(OrderNotFoundException::new);
         User currentCustomer = authService.getCurrentUser();
         if (!order.isPlacedBy(currentCustomer))
             throw new AccessDeniedException("You don't have access to this order");

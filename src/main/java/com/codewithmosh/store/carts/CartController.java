@@ -36,7 +36,7 @@ public class CartController {
     @PostMapping("/{cartId}/items")
     public ResponseEntity<CartItemResponse> addToCart(
             @PathVariable UUID cartId,
-            @Valid @RequestBody AddItemToCartRequest request) throws StripeException {
+            @Valid @RequestBody AddItemToCartRequest request) {
 
         CartItemResponse cartItemResponse = cartService.addToCart(cartId, request.getProductId());
         return ResponseEntity.status(HttpStatus.CREATED).body(cartItemResponse);

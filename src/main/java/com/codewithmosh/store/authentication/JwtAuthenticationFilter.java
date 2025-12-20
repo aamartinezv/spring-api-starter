@@ -1,10 +1,12 @@
 package com.codewithmosh.store.authentication;
 
+import com.codewithmosh.store.users.UserPrincipal;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -22,10 +24,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(@NonNull HttpServletRequest request,
+                                    @NonNull HttpServletResponse response,
+                                    @NonNull FilterChain filterChain) throws ServletException, IOException {
+
         String authHeader = request.getHeader("Authorization");
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);    //Pass the request to the next filter in the chain without creating an authentication object because it is unauthenticated, at this point spring security will kick in and the target endpoint is protected, spring will deny access, I CANNOT throw error at this point because a user with invalid token or no token wants to access a permitAll() endpoint like login, i must allow it!
+            filterChain.doFilter(request, response);    //Pass the request to the next filter in the chain without creating an authentication object because it is unauthenticated, at this point spring security will kick in and the target endpoint is protected, spring will deny access, I CANNOT throw error at this point because a user with invalid token or no token wants to access a permitAll() endpoint like login, I must allow it!
             return;
         }
 
@@ -36,12 +41,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
-        Long userId = jwt.getUserId();
-        String role = jwt.getRole().name();
+        UserPrincipal principal = new UserPrincipal(jwt.getId(), jwt.getEmail(), jwt.getRole());
         UsernamePasswordAuthenticationToken authentication = new UsernamePasswordAuthenticationToken(
-                userId,
+                principal,
                 null,   //when presenting an authenticated user, we must not show the pwd
-                List.of(new SimpleGrantedAuthority("ROLE_" + role))
+                List.of(new SimpleGrantedAuthority("ROLE_" + principal.role().name()))
         );
 
         //Attaching some additional metadata about the request to the authenticated object
@@ -66,7 +70,7 @@ Extracts "xyz123".
 Validates it with JwtService.
 Extracts email "user@example.com".
 Creates UsernamePasswordAuthenticationToken (Principal: "user@example.com", Authenticated: true).
-CRITICAL STEP: SecurityContextHolder.getContext().setAuthentication(token); -> The user is now legally inside the system'orders_order_items memory for this thread.
+CRITICAL STEP: SecurityContextHolder.getContext().setAuthentication(token); -> The user is now legally inside the system's memory for this thread.
 Calls filterChain.doFilter(request, response); -> Passes the baton.
 
 Phase 3: The "Passive" Filters 🏃

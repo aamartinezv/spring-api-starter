@@ -1,12 +1,9 @@
+#only shared settings among -dev and -prof
 spring:
+  profiles:
+    default: dev
   application:
     name: store
-  datasource:
-    url: jdbc:mysql://localhost:3306/store_api?createDatabaseIfNotExist=true
-    username: root
-    password: 1234
-  jpa:
-    show-sql: true
   jwt:
     secret: ${JWT_SECRET}
     accessTokenExpiration: 17200

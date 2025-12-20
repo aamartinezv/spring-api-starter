@@ -8,6 +8,7 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.LinkedHashSet;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
@@ -41,7 +42,7 @@ public class Cart {
     public CartItem getItem(Long productId) {
         return this.items.stream()
                 .filter(item -> item.getProduct().getId().equals(productId))
-                .findFirst().orElseThrow(ProductNotFoundException::new);
+                .findFirst().orElse(null);
     }
 
     //if Product already exists (We found it inside CartItem) then we need to update the quantity

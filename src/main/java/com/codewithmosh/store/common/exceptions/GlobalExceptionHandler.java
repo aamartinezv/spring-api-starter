@@ -1,5 +1,6 @@
 package com.codewithmosh.store.common.exceptions;
 
+import com.stripe.exception.AuthenticationException;
 import com.stripe.exception.SignatureVerificationException;
 import com.stripe.exception.StripeException;
 import org.springframework.http.HttpStatus;
@@ -83,20 +84,48 @@ public class GlobalExceptionHandler {
         );
     }
 
-    @ExceptionHandler(AccessDeniedException.class)
+    @ExceptionHandler(AccessDeniedException.class)  // 403
     public ResponseEntity<ApiError> handleAccessDenied(AccessDeniedException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN).
-                body(new ApiError(HttpStatus.FORBIDDEN.value(), ex.getMessage()));
+                body(new ApiError(HttpStatus.FORBIDDEN.value(),
+                        "You do not have permission to perform this action"));
     }
 
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<ApiError> handleAnyRuntimeException(RuntimeException ex) {
-        // Log the error here!
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ApiError(HttpStatus.INTERNAL_SERVER_ERROR.value(),
-                        "An unexpected internal error occurred."));
-    }
+    //Why no @ExceptionHandler AuthenticationException (401) ? read notes below
+
+//    @ExceptionHandler(RuntimeException.class)
+//    public ResponseEntity<ApiError> handleAnyRuntimeException(RuntimeException ex) {
+//        // Log the error here!, note that catching it like this will prevent it from showing the error in console, that is why if we don't log, we must remove this so we can see the errors in console
+//        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+//                .body(new ApiError(HttpStatus.INTERNAL_SERVER_ERROR.value(),
+//                        "An unexpected internal error occurred."));
+//    }
 }
+/*
+
+Why no @ExceptionHandler AuthenticationException (401) ?
+It is mostly "useless" (or rather, ineffective) to create a @ExceptionHandler
+for the generic AuthenticationException because of the Request Lifecycle.
+
+1. The "Front Gate" vs. "Inside the Office"
+
+Spring Security is like a building with a high-security Front Gate (the Filter Chain)
+and Offices (your Controllers).
+
+Most 401s happen at the Front Gate: If a user has no JWT, an expired JWT, or a fake JWT,
+the Security Filters stop them. The request never reaches the "Office."
+
+The Problem: The @ExceptionHandler in your @RestControllerAdvice only watches what
+happens inside the Office. It cannot "hear" exceptions that happen at the Front Gate.
+
+| Exception Type                        | Where it Usually Happens | Correct Way to Handle                         |
+| ------------------------------------- | ------------------------ | --------------------------------------------- |
+| AuthenticationException (No/Bad JWT)  | Filter Chain (Outside)   | AuthenticationEntryPoint in SecurityConfig    |
+| BadCredentialsException (Login logic) | Controller (Inside)      | `@ExceptionHandler` in `RestControllerAdvice` |
+| AccessDeniedException (Permissions)   | Controller (Inside)      | `@ExceptionHandler` in `RestControllerAdvice` |
+
+
+*/
 /*
 1. Three Levels of Exception Handling in Spring
 

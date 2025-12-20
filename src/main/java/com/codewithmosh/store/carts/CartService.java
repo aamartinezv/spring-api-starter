@@ -26,7 +26,6 @@ public class CartService {
 
     public CartItemResponse addToCart(UUID cartId, Long productId) {
         Cart cart = cartRepository.findById(cartId).orElseThrow(CartNotFoundException::new);
-
         Product product = productRepository.findById(productId)
                 .orElseThrow(ProductNotFoundException::new);
 

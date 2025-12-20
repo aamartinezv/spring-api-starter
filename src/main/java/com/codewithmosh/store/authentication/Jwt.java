@@ -33,8 +33,12 @@ public class Jwt {
         return claims.getExpiration().before(new Date());
     }
 
-    public Long getUserId() {
+    public Long getId() {
         return Long.parseLong(claims.getSubject());
+    }
+
+    public String getEmail() {
+        return claims.get("email", String.class);
     }
 
     public Role getRole() {

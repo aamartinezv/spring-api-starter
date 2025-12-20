@@ -37,11 +37,7 @@ public class StripePaymentGateway implements PaymentGateway {
                 .setSuccessUrl(frontendUrl + "/checkout-success?orderId=" + order.getId())       //A page on our frontend app that Stripe just redirects the user’s browser to it after payment.
                 .setCancelUrl(frontendUrl + "/checkout-cancel")
                 .putMetadata("order_id", order.getId().toString())                              //used to update the status of order after receiving the response from stripe, note: This metadata is attached to the Checkout Session, not automatically to the underlying PaymentIntent, so we need the next to attach it to PaymentIntent also
-                .setPaymentIntentData(
-                        SessionCreateParams.PaymentIntentData.builder()
-                                .putMetadata("order_id", order.getId().toString())              //To be saved in the metadata section inside stripe dashboard website. (https://dashboard.stripe.com/acct_1Sf2j0CsUtXIsbpa/test/payments/pi_3SfOn4CsUtXIsbpa0lYXoVJd) and also to attach it to the PaymentIntent so we can extract it when we cast to (PaymentIntent) in case of failure payment,
-                                .build()
-                );
+                .setPaymentIntentData(createPaymentMetadata(order));
 
         //Add order items to the builder but with brief details
         order.getItems().forEach(item -> {
@@ -52,6 +48,12 @@ public class StripePaymentGateway implements PaymentGateway {
         SessionCreateParams sessionCreateParams = builder.build();
         Session session = Session.create(sessionCreateParams);          //The Session.create() method is an operation defined within the Stripe Java SDK. The SDK internally checks the globally set Stripe.apiKey and uses that key to authenticate the HTTPS request it sends to the Stripe API servers.
         return new CheckoutSession(session.getId(), session.getUrl());
+    }
+
+    private static SessionCreateParams.PaymentIntentData createPaymentMetadata(Order order) {
+        return SessionCreateParams.PaymentIntentData.builder()
+                .putMetadata("order_id", order.getId().toString())              //To be saved in the metadata section inside stripe dashboard website. (https://dashboard.stripe.com/acct_1Sf2j0CsUtXIsbpa/test/payments/pi_3SfOn4CsUtXIsbpa0lYXoVJd) and also to attach it to the PaymentIntent so we can extract it when we cast to (PaymentIntent) in case of failure payment,
+                .build();
     }
 
     @Override

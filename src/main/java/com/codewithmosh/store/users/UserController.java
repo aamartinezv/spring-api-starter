@@ -31,7 +31,6 @@ public class UserController {
     @GetMapping
     public List<UserResponse> getAllUsers(
             @RequestParam(required = false, name="sort", defaultValue = "id,asc") String sort) {
-
         String[] parts = sort.split(",");
         String sortBy = parts[0].trim();
         String direction = parts.length > 1 ? parts[1].trim() : "asc";
@@ -76,10 +75,10 @@ public class UserController {
         }
 
         User user = userMapper.toEntity(request);
-        //After it was created, Hibernate reads back the generated ID and sets it on the user object
         user.setPassword(passwordEncoder.encode(user.getPassword()));
         user.setRole(Role.USER);
         userRepository.save(user);
+        //After it was created, Hibernate reads back the generated PK ID by MySQL and sets it on the user object
 
         UserResponse userResponse = userMapper.toDto(user);                        //what to return from server to client
         URI uri = uriBuilder.path("users/{id}").buildAndExpand(user.getId()).toUri();
@@ -114,7 +113,9 @@ public class UserController {
         var user = userRepository.findById(id).orElseThrow(UserNotFoundException::new);
 
         if (!user.getPassword().equals(request.getOldPassword()))
-            return new ResponseEntity<>(HttpStatus.UNAUTHORIZED);   //no factory method for unauthorized
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).
+                    body(new ApiError(HttpStatus.BAD_REQUEST.value(),
+                            "Old password is incorrect"));;                     //no factory method for unauthorized
 
         if (!request.getNewPassword().equals(request.getConfirmPassword())) {
             return ResponseEntity.badRequest().

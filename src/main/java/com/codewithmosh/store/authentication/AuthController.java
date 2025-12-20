@@ -61,7 +61,7 @@ public class AuthController {
         if (jwt == null || jwt.isExpired())
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
 
-        User user = userRepository.findById(jwt.getUserId()).orElseThrow();
+        User user = userRepository.findById(jwt.getId()).orElseThrow();
         Jwt accessToken = jwtService.generateAccessToken(user);
         return ResponseEntity.ok(new JwtResponse(accessToken.toString()));
     }

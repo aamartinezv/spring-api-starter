@@ -1,0 +1,7 @@
+#contain values that change between environments
+spring:
+  datasource:
+    url: ${DATABASE_URL}
+  jpa:
+    hibernate:
+      ddl-auto: validate
